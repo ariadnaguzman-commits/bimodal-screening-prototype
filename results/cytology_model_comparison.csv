@@ -1,5 +1,5 @@
-model,cv_f1_macro_mean,cv_f1_macro_std,test_accuracy,test_f1_macro,test_roc_auc_ovr,triage_sensitivity,triage_specificity
-SVM (RBF),0.9243,0.0062,0.9333,0.9327,0.9922,0.9268,0.9813
-Random Forest,0.9278,0.0118,0.9321,0.9325,0.9913,0.9451,0.971
-Gradient Boosting,0.931,0.0087,0.9272,0.9272,0.9918,0.9329,0.9689
-Logistic Regression,0.8764,0.0124,0.8963,0.8955,0.9838,0.9024,0.9564
+model,selected_features,grouped_cv_f1_mean,grouped_cv_f1_std,test_accuracy,test_f1_macro,test_roc_auc_ovr
+Gradient Boosting,22,0.9142,0.0151,0.9173,0.9184,0.9895
+SVM (RBF),22,0.9104,0.0154,0.9173,0.9176,0.9826
+Random Forest,22,0.9113,0.0155,0.9136,0.9146,0.99
+Logistic Regression,22,0.8609,0.0306,0.8457,0.8457,0.975
