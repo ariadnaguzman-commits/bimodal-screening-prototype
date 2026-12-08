@@ -156,7 +156,7 @@ print(f"Predicted cellular category: {pred_class}")
 | Feature group | Count | Extracted variables |
 |---|---:|---|
 | Morphometry | 15 | Nuclear and whole-cell area, perimeter, circularity, eccentricity, solidity, aspect ratio, cytoplasmic area, $N/C$ ratio, and nuclear area fraction |
-| CIELAB Colorimetry | 13 | Mean and standard deviation of $L^*, a^*, b^*$ in the nucleus and cytoplasm, plus hyperchromasia contrast $\Delta L^* = \bar{L}^*_{\text{cyto}} - \bar{L}^*_{\text{nuc}}$ |
+| CIELAB Colorimetry | 13 | Mean and standard deviation of L*, a*, b* in the nucleus and cytoplasm, plus hyperchromasia contrast ΔL* = mean cytoplasmic L* - mean nuclear L* |
 | Chromatin Texture (GLCM) | 6 | Contrast, dissimilarity, homogeneity, energy, ASM, and correlation on 32-level quantized nuclear $L^*$, averaged across four orientations ($0^\circ, 45^\circ, 90^\circ, 135^\circ$) |
 
 ### 3.2. Unsupervised Segmentation Validation ($N = 4,049$)
