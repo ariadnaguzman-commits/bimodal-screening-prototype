@@ -1,8 +1,21 @@
-"""
-Módulo B - Segmentación Celular Jerárquica y Validación Geométrica (SIPaKMeD)
-Pipeline: Conversión RGB -> CIELAB, separación célula/fondo mediante contraste
-cromático y luminancia, extracción intranuclear mediante Otsu local + morfología,
-y validación cuantitativa con Coeficiente de Dice (DSC) e IoU.
+"""Unsupervised cell and nucleus segmentation in CIELAB color space.
+
+Description:
+    Segments single-cell Pap smear images without pixel-level training. Converts
+    BGR images to CIELAB, extracts the whole-cell mask via chromatic salience
+    and scaled Otsu thresholding, isolates the nucleus via optical density and
+    local Otsu/percentile cues, and computes DSC/IoU against .dat contours.
+
+Inputs:
+    - data/raw/sipakmed/im_<Class>/CROPPED/*.bmp
+    - data/raw/sipakmed/im_<Class>/CROPPED/*_nuc.dat, *_cyt.dat
+
+Outputs:
+    - results/segmentation_metrics.csv
+    - results/segmentation_examples.png
+
+Usage:
+    python src/cytology/segmentation.py
 """
 
 from pathlib import Path

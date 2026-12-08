@@ -1,8 +1,19 @@
-"""
-Módulo B - Extracción de Descriptores Biofísicos Celulares (SIPaKMeD)
-Extrae características morfométricas (relación N/C, circularidad, excentricidad),
-densitométricas/colorimétricas (CIELAB) y de textura de cromatina (GLCM) a partir
-de las máscaras segmentadas de núcleo y citoplasma.
+"""Biophysical descriptor extraction from segmented cell masks.
+
+Description:
+    Computes 34 quantitative biomarkers per cell across three domains:
+    morphometry (15), CIELAB colorimetry including hyperchromasia contrast
+    delta_L* (13), and 32-level GLCM chromatin texture (6).
+
+Inputs:
+    - data/raw/sipakmed/im_<Class>/CROPPED/*.bmp
+
+Outputs:
+    - results/cytology_features.csv
+    - results/feature_distributions.png
+
+Usage:
+    python src/cytology/features.py
 """
 
 import sys

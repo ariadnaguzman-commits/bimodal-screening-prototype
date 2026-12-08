@@ -1,3 +1,24 @@
+"""Slide-grouped training and evaluation for cytology classification.
+
+Description:
+    Splits cells by source slide (StratifiedGroupKFold) to prevent data leakage,
+    selects the top 22 features via mutual information, benchmarks four
+    classifiers, and calibrates binary screening thresholds using Youden's J.
+
+Inputs:
+    - results/cytology_features.csv
+
+Outputs:
+    - models/cytology_classifier.joblib
+    - results/cytology_feature_selection.csv
+    - results/cytology_model_comparison.csv
+    - results/cytology_confusion_matrix.png
+    - results/cytology_roc_pr_youden.png
+
+Usage:
+    python src/cytology/train_models.py
+"""
+
 from functools import partial
 from pathlib import Path
 import joblib
