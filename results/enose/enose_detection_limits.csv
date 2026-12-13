@@ -1,0 +1,3 @@
+sensor,sigma_adc,lod_adc,loq_adc,model,equation,r2
+MQ-137,3.61,11.90,36.05,linear,delta = 1.29394*ppm + 3.90,0.9577
+MQ-135,1.95,6.45,19.54,power,delta = 8.2641*ppm^0.7034,0.9735

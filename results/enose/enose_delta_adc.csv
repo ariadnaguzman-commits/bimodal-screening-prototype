@@ -1,0 +1,8 @@
+run,sample,base_mq137,plateau_mq137,delta_mq137,status_mq137,base_mq135,plateau_mq135,delta_mq135,status_mq135
+tanda1_1_AIRE_1ml_r1,Air 1 mL,891.9,879.2,-12.7,not detected,490.1,474.8,-15.3,not detected
+tanda1_2_AGUA_1m_r1,Water 1 mL,878.3,876.8,-1.5,not detected,474.7,472.4,-2.3,not detected
+tanda1_3_F3_5mL_r1,F3 5 mL,877.6,885.0,7.4,not detected,474.8,493.6,18.8,detected
+tanda1_4_F2_2mL_r1,F2 2 mL,872.6,877.6,4.9,not detected,476.6,500.4,23.8,quantifiable
+tanda1_5_F2_5mL_r1,F2 5 mL,858.8,908.2,49.4,quantifiable,480.5,573.6,93.1,quantifiable
+tanda1_6_F1_1mL_r1,F1 1 mL,850.1,920.0,69.9,quantifiable,485.8,611.7,125.9,quantifiable
+tanda1_7_F1_2mL_r1,F1 2 mL,846.4,964.0,117.6,quantifiable,490.0,696.8,206.8,quantifiable
