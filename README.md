@@ -25,9 +25,6 @@ bimodal-screening-prototype/
 ├── models/
 │   └── cytology_classifier.joblib             # Serialized imputer, Top-22 MI selector, and Gradient Boosting model
 ├── results/
-│   ├── Notebooks/
-│   │   ├── Notebook_Modelo.ipynb              # Interactive single-cell cytology inference and visualization
-│   │   └── Notebook_nariz_en_vivo.ipynb        # Real-time electronic nose data acquisition and live testing
 │   ├── cytology_all_confusion_matrices.png    # Appendix 1x3 confusion matrices (SVM, RF, LR)
 │   ├── cytology_all_roc_pr.png                # Appendix 1x3 binary ROC/PR curves (GB, SVM, RF, LR)
 │   ├── cytology_confusion_matrix.png          # Gradient Boosting confusion matrix and Top-15 MI ranking
@@ -38,7 +35,10 @@ bimodal-screening-prototype/
 │   ├── feature_distributions.png              # Boxplots of key morphometric, CIELAB, and GLCM descriptors
 │   ├── segmentation_examples.png              # Visual comparison of CIELAB + Otsu masks against ground truth
 │   ├── segmentation_metrics.csv               # Per-cell Dice (DSC) and IoU scores (4,049 rows)
-│   └── segmentation_summary.csv               # Mean and standard deviation of Dice/IoU by class
+│   ├── segmentation_summary.csv               # Mean and standard deviation of Dice/IoU by class
+│   └── Notebooks/
+│       ├── Notebook_Modelo.ipynb              # Interactive single-cell cytology inference and visualization
+│       └── Notebook_nariz_en_vivo.ipynb        # Real-time electronic nose data acquisition and live testing
 ├── src/
 │   ├── cytology/
 │   │   ├── __init__.py
@@ -47,11 +47,11 @@ bimodal-screening-prototype/
 │   │   └── train_models.py                    # StratifiedGroupKFold training, MI selection, and Youden analysis
 │   └── enose/
 │       ├── __init__.py
-│       ├── adquisición_nariz_electronica_v2.ino # ESP32 firmware for MOX gas sensor array acquisition
-│       ├── Calibración_Sensores_Enose.ipynb   # MOX gas sensor calibration analysis and response curves
-│       ├── features.py                        # [Future Work] VOC transient and steady-state feature extraction
 │       ├── preprocessing.py                   # [Future Work] MOX sensor baseline and drift preprocessing
-│       └── train_models.py                    # [Future Work] VOC classification and bimodal fusion
+│       ├── features.py                        # [Future Work] VOC transient and steady-state feature extraction
+│       ├── train_models.py                    # [Future Work] VOC classification and bimodal fusion
+│       ├── adquisición_nariz_electronica_v2.ino # ESP32 firmware for MOX gas sensor array acquisition
+│       └── Calibración_Sensores_Enose.ipynb   # MOX gas sensor calibration analysis and response curves
 ├── app.py                                     # [Future Work] Clinical screening interface placeholder
 ├── requirements.txt                           # Python dependencies
 └── README.md
