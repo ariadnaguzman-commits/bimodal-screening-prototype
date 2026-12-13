@@ -15,47 +15,46 @@ Modular screening prototype developed in Python for non-invasive cervical lesion
 - **Date:** December 2026
 
 ---
-
 ## 1. Repository Structure
 
 ```text
 bimodal-screening-prototype/
 ├── data/
 │   └── raw/
-│       └── sipakmed/                       # SIPaKMeD or custom single-cell images (.bmp) and optional .dat contours
+│       └── sipakmed/                          # SIPaKMeD or custom single-cell images (.bmp) and optional .dat contours
 ├── models/
-│   └── cytology_classifier.joblib          # Serialized imputer, Top-22 MI selector, and Gradient Boosting model
+│   └── cytology_classifier.joblib             # Serialized imputer, Top-22 MI selector, and Gradient Boosting model
 ├── results/
 │   ├── Notebooks/
-│   │   ├── Notebook_Modelo.ipynb            # Interactive single-cell cytology inference and visualization
-│   │   ├── Notebook_nariz_en_vivo.ipynb     # Real-time electronic nose data acquisition and live testing
-│   │   └── Calibración_Sensores_Enose.ipynb # MOX gas sensor calibration analysis and response curves
-│   ├── cytology_all_confusion_matrices.png # Appendix 1x3 confusion matrices (SVM, RF, LR)
-│   ├── cytology_all_roc_pr.png             # Appendix 1x3 binary ROC/PR curves (GB, SVM, RF, LR)
-│   ├── cytology_confusion_matrix.png       # Gradient Boosting confusion matrix and Top-15 MI ranking
-│   ├── cytology_feature_selection.csv      # Mutual Information scores across all 34 biophysical features
-│   ├── cytology_features.csv               # Tabular dataset of 34 extracted descriptors (4,049 cells)
-│   ├── cytology_model_comparison.csv       # Grouped cross-validation and test metrics across 4 classifiers
-│   ├── cytology_roc_pr_youden.png          # Binary ROC/PR curves and Youden-indexed operating thresholds
-│   ├── feature_distributions.png           # Boxplots of key morphometric, CIELAB, and GLCM descriptors
-│   ├── segmentation_examples.png           # Visual comparison of CIELAB + Otsu masks against ground truth
-│   ├── segmentation_metrics.csv            # Per-cell Dice (DSC) and IoU scores (4,049 rows)
-│   └── segmentation_summary.csv            # Mean and standard deviation of Dice/IoU by class
+│   │   ├── Notebook_Modelo.ipynb              # Interactive single-cell cytology inference and visualization
+│   │   └── Notebook_nariz_en_vivo.ipynb        # Real-time electronic nose data acquisition and live testing
+│   ├── cytology_all_confusion_matrices.png    # Appendix 1x3 confusion matrices (SVM, RF, LR)
+│   ├── cytology_all_roc_pr.png                # Appendix 1x3 binary ROC/PR curves (GB, SVM, RF, LR)
+│   ├── cytology_confusion_matrix.png          # Gradient Boosting confusion matrix and Top-15 MI ranking
+│   ├── cytology_feature_selection.csv         # Mutual Information scores across all 34 biophysical features
+│   ├── cytology_features.csv                  # Tabular dataset of 34 extracted descriptors (4,049 cells)
+│   ├── cytology_model_comparison.csv          # Grouped cross-validation and test metrics across 4 classifiers
+│   ├── cytology_roc_pr_youden.png             # Binary ROC/PR curves and Youden-indexed operating thresholds
+│   ├── feature_distributions.png              # Boxplots of key morphometric, CIELAB, and GLCM descriptors
+│   ├── segmentation_examples.png              # Visual comparison of CIELAB + Otsu masks against ground truth
+│   ├── segmentation_metrics.csv               # Per-cell Dice (DSC) and IoU scores (4,049 rows)
+│   └── segmentation_summary.csv               # Mean and standard deviation of Dice/IoU by class
 ├── src/
 │   ├── cytology/
 │   │   ├── __init__.py
-│   │   ├── segmentation.py                 # Hierarchical CIELAB + Otsu segmentation and Dice/IoU validation
-│   │   ├── features.py                     # Extraction of 34 morphometric, CIELAB, and GLCM descriptors
-│   │   └── train_models.py                 # StratifiedGroupKFold training, MI selection, and Youden analysis
+│   │   ├── segmentation.py                    # Hierarchical CIELAB + Otsu segmentation and Dice/IoU validation
+│   │   ├── features.py                        # Extraction of 34 morphometric, CIELAB, and GLCM descriptors
+│   │   └── train_models.py                    # StratifiedGroupKFold training, MI selection, and Youden analysis
 │   └── enose/
 │       ├── __init__.py
-│       ├── preprocessing.py                # [Future Work] MOX sensor baseline and drift preprocessing
-│       ├── features.py                     # [Future Work] VOC transient and steady-state feature extraction
-│       └── train_models.py                 # [Future Work] VOC classification and bimodal fusion
-├── app.py                                  # [Future Work] Clinical screening interface placeholder
-├── requirements.txt                        # Python dependencies
+│       ├── adquisición_nariz_electronica_v2.ino # ESP32 firmware for MOX gas sensor array acquisition
+│       ├── Calibración_Sensores_Enose.ipynb   # MOX gas sensor calibration analysis and response curves
+│       ├── features.py                        # [Future Work] VOC transient and steady-state feature extraction
+│       ├── preprocessing.py                   # [Future Work] MOX sensor baseline and drift preprocessing
+│       └── train_models.py                    # [Future Work] VOC classification and bimodal fusion
+├── app.py                                     # [Future Work] Clinical screening interface placeholder
+├── requirements.txt                           # Python dependencies
 └── README.md
-```
 
 ## 2. Quickstart & Step-by-Step Execution
 
