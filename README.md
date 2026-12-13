@@ -26,6 +26,10 @@ bimodal-screening-prototype/
 ├── models/
 │   └── cytology_classifier.joblib          # Serialized imputer, Top-22 MI selector, and Gradient Boosting model
 ├── results/
+│   ├── Notebooks/
+│   │   ├── Notebook_Modelo.ipynb            # Interactive single-cell cytology inference and visualization
+│   │   ├── Notebook_nariz_en_vivo.ipynb     # Real-time electronic nose data acquisition and live testing
+│   │   └── Calibración_Sensores_Enose.ipynb # MOX gas sensor calibration analysis and response curves
 │   ├── cytology_all_confusion_matrices.png # Appendix 1x3 confusion matrices (SVM, RF, LR)
 │   ├── cytology_all_roc_pr.png             # Appendix 1x3 binary ROC/PR curves (GB, SVM, RF, LR)
 │   ├── cytology_confusion_matrix.png       # Gradient Boosting confusion matrix and Top-15 MI ranking
