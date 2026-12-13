@@ -9,8 +9,8 @@ Inputs:
     - data/raw/sipakmed/im_<Class>/CROPPED/*.bmp
 
 Outputs:
-    - results/cytology_features.csv
-    - results/feature_distributions.png
+    - results/cytology/cytology_features.csv
+    - results/cytology/feature_distributions.png
 
 Usage:
     python src/cytology/features.py
@@ -245,7 +245,7 @@ def _plot_feature_distributions(df: pd.DataFrame, out_path: Path) -> None:
 
 if __name__ == "__main__":
     data_dir = ROOT_DIR / "data" / "raw" / "sipakmed"
-    out_dir = ROOT_DIR / "results"
+    out_dir = ROOT_DIR / "results" / "cytology"
 
     print("Extrayendo características morfométricas, CIELAB y GLCM sobre SIPaKMeD...")
     features_df = build_feature_dataset(data_dir, out_dir)
@@ -253,4 +253,4 @@ if __name__ == "__main__":
     summary_cols = ["nc_ratio", "nuc_area", "nuc_circularity", "delta_L_cyto_nuc", "glcm_contrast"]
     print("\nMediana de biomarcadores clave por categoría:")
     print(features_df.groupby("class")[summary_cols].median().round(3))
-    print(f"\nDataset guardado en results/cytology_features.csv ({features_df.shape[0]} filas x {features_df.shape[1]} columnas)")
+    print(f"\nDataset guardado en results/cytology/cytology_features.csv ({features_df.shape[0]} filas x {features_df.shape[1]} columnas)")

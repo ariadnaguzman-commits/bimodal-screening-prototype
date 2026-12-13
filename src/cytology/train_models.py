@@ -6,14 +6,14 @@ Description:
     classifiers, and calibrates binary screening thresholds using Youden's J.
 
 Inputs:
-    - results/cytology_features.csv
+    - results/cytology/cytology_features.csv
 
 Outputs:
     - models/cytology_classifier.joblib
-    - results/cytology_feature_selection.csv
-    - results/cytology_model_comparison.csv
-    - results/cytology_confusion_matrix.png
-    - results/cytology_roc_pr_youden.png
+    - results/cytology/cytology_feature_selection.csv
+    - results/cytology/cytology_model_comparison.csv
+    - results/cytology/cytology_confusion_matrix.png
+    - results/cytology/cytology_roc_pr_youden.png
 
 Usage:
     python src/cytology/train_models.py
@@ -381,8 +381,8 @@ def train_and_evaluate(
 
 
 if __name__ == "__main__":
-    csv_file = ROOT_DIR / "results" / "cytology_features.csv"
-    out_results = ROOT_DIR / "results"
+    csv_file = ROOT_DIR / "results" / "cytology" / "cytology_features.csv"
+    out_results = ROOT_DIR / "results" / "cytology"
     out_models = ROOT_DIR / "models"
 
     train_and_evaluate(csv_file, out_results, out_models, k_features=22)

@@ -11,8 +11,8 @@ Inputs:
     - data/raw/sipakmed/im_<Class>/CROPPED/*_nuc.dat, *_cyt.dat
 
 Outputs:
-    - results/segmentation_metrics.csv
-    - results/segmentation_examples.png
+    - results/cytology/segmentation_metrics.csv
+    - results/cytology/segmentation_examples.png
 
 Usage:
     python src/cytology/segmentation.py
@@ -258,7 +258,7 @@ def evaluate_dataset(dataset_dir: Path, results_dir: Path, max_samples_per_class
 if __name__ == "__main__":
     base_dir = Path(__file__).resolve().parents[2]
     data_dir = base_dir / "data" / "raw" / "sipakmed"
-    out_dir = base_dir / "results"
+    out_dir = base_dir / "results" / "cytology"
 
     print("Ejecutando validación de segmentación sobre SIPaKMeD...")
     metrics_df = evaluate_dataset(data_dir, out_dir)
