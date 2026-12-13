@@ -1,198 +1,274 @@
-﻿
-# Bimodal Cervical Screening Prototype: Quantitative Cytology and Electronic Nose
+﻿# Bimodal Cervical Screening Prototype
 
-Modular screening prototype developed in Python for non-invasive cervical lesion assessment. The repository implements the quantitative cytology computer vision pipeline and defines the modular architecture for the electronic nose and clinical interface components.
+**Volatile amine sensing and quantitative cervical cytology**
 
-1. **Cytology Computer Vision Module (`src/cytology/`) (Completed):** Unsupervised hierarchical segmentation in CIELAB space, biophysical feature extraction, Mutual Information feature selection, and leak-free classification on the SIPaKMeD dataset ($N = 4,049$ isolated cells across 966 whole-slide images).
-2. **Electronic Nose Module (`src/enose/`) (Future Work):** Architectural placeholders for volatile organic compound (VOC) sensor preprocessing, feature extraction, and classification pending hardware acquisition.
-3. **User Interface (`app.py`) (Future Work):** Planned clinical triage interface for single-cell cytology inference and multimodal risk integration.
+Course project for *Instrumentación Biomédica* (Física Biomédica, Facultad de Ciencias, UNAM, semester 2027-1).
 
-### Academic Context & Team
+The idea behind the project is to take two parts of a regular gynecological visit that still depend a lot on the person doing them, and measure them instead:
 
-- **Institution:** Universidad Nacional Autónoma de México (UNAM), Facultad de Ciencias, Licenciatura en Física Biomédica
-- **Course:** Instrumentación Biomédica (Grupo 3020, Semestre 2027-1)
-- **Authors:** Arturo Arroyo, Paola Canela, Ariadna Paola Guzmán Morales
-- **Date:** December 2026
+- **Module A: electronic nose.** The Amsel *whiff test* for bacterial vaginosis relies on the examiner smelling volatile amines after adding KOH. We built a small e-nose (ESP32 + MQ-137 + MQ-135 + BME280 in a sealed 1 L chamber) and tested it with ammonium hydroxide phantoms.
+- **Module B: quantitative cytology.** Pap smear reading is visual and changes from observer to observer. We wrote an unsupervised CIELAB segmentation pipeline, extracted 34 biophysical descriptors per cell and trained classifiers on SIPaKMeD (4,049 cells), splitting by slide so the test set never shares a slide with training.
+
+The two modules were built and validated separately in the lab. Combining them into a single clinical risk score would need paired patient samples, which is outside the scope of this project.
+
+**Final presentation:** [`docs/presentacion_final.pdf`](docs/presentacion_final.pdf)
 
 ---
-## 1. Repository Structure
+
+## Contents
+
+- [Repository layout](#repository-layout)
+- [Installation](#installation)
+- [Module A: Electronic nose](#module-a-electronic-nose)
+- [Module B: Quantitative cytology](#module-b-quantitative-cytology)
+- [Limitations and next steps](#limitations-and-next-steps)
+- [Team](#team)
+- [References](#references)
+
+## Repository layout
 
 ```text
 bimodal-screening-prototype/
-├── data/
-│   └── raw/
-│       └── sipakmed/                          # SIPaKMeD or custom single-cell images (.bmp) and optional .dat contours
-├── models/
-│   └── cytology_classifier.joblib             # Serialized imputer, Top-22 MI selector, and Gradient Boosting model
-├── results/
-│   ├── cytology_all_confusion_matrices.png    # Appendix 1x3 confusion matrices (SVM, RF, LR)
-│   ├── cytology_all_roc_pr.png                # Appendix 1x3 binary ROC/PR curves (GB, SVM, RF, LR)
-│   ├── cytology_confusion_matrix.png          # Gradient Boosting confusion matrix and Top-15 MI ranking
-│   ├── cytology_feature_selection.csv         # Mutual Information scores across all 34 biophysical features
-│   ├── cytology_features.csv                  # Tabular dataset of 34 extracted descriptors (4,049 cells)
-│   ├── cytology_model_comparison.csv          # Grouped cross-validation and test metrics across 4 classifiers
-│   ├── cytology_roc_pr_youden.png             # Binary ROC/PR curves and Youden-indexed operating thresholds
-│   ├── feature_distributions.png              # Boxplots of key morphometric, CIELAB, and GLCM descriptors
-│   ├── segmentation_examples.png              # Visual comparison of CIELAB + Otsu masks against ground truth
-│   ├── segmentation_metrics.csv               # Per-cell Dice (DSC) and IoU scores (4,049 rows)
-│   ├── segmentation_summary.csv               # Mean and standard deviation of Dice/IoU by class
-│   └── Notebooks/
-│       ├── Notebook_Modelo.ipynb              # Interactive single-cell cytology inference and visualization
-│       └── Notebook_nariz_en_vivo.ipynb        # Real-time electronic nose data acquisition and live testing
+├── docs/
+│   ├── presentacion_final.pdf          # final presentation (Dec 2026)
+│   └── hardware/                       # e-nose schematic and circuit
+├── firmware/
+│   └── nariz_electronica_v2/
+│       └── nariz_electronica_v2.ino    # ESP32 acquisition firmware (Arduino IDE)
+├── notebooks/
+│   ├── enose/
+│   │   ├── adquisicion_en_vivo.ipynb   # live acquisition panel + per-injection analysis
+│   │   └── calibracion_sensores.ipynb  # ΔADC, calibration curves, LOD/LOQ
+│   └── cytology/
+│       └── prueba_modelo.ipynb         # classify a single cell with the trained model
 ├── src/
-│   ├── cytology/
-│   │   ├── __init__.py
-│   │   ├── segmentation.py                    # Hierarchical CIELAB + Otsu segmentation and Dice/IoU validation
-│   │   ├── features.py                        # Extraction of 34 morphometric, CIELAB, and GLCM descriptors
-│   │   └── train_models.py                    # StratifiedGroupKFold training, MI selection, and Youden analysis
-│   └── enose/
-│       ├── __init__.py
-│       ├── preprocessing.py                   # [Future Work] MOX sensor baseline and drift preprocessing
-│       ├── features.py                        # [Future Work] VOC transient and steady-state feature extraction
-│       ├── train_models.py                    # [Future Work] VOC classification and bimodal fusion
-│       ├── adquisición_nariz_electronica_v2.ino # ESP32 firmware for MOX gas sensor array acquisition
-│       └── Calibración_Sensores_Enose.ipynb   # MOX gas sensor calibration analysis and response curves
-├── app.py                                     # [Future Work] Clinical screening interface placeholder
-├── requirements.txt                           # Python dependencies
-└── README.md
+│   ├── enose/
+│   │   └── calibration.py              # ΔADC → ppm NH3 and LOD/LOQ status from a CSV
+│   └── cytology/
+│       ├── segmentation.py             # CIELAB + Otsu segmentation, Dice/IoU validation
+│       ├── features.py                 # 34 morphometric, color and GLCM descriptors
+│       └── train_models.py             # slide-grouped training, MI selection, Youden
+├── models/
+│   └── cytology_classifier.joblib      # trained pipeline (imputer + top-22 MI + GB)
+├── results/
+│   ├── enose/                          # run 1 signals, calibration curves, tables
+│   └── cytology/                       # segmentation metrics, features, model results
+├── data/raw/                           # raw data goes here (not versioned)
+├── app.py                              # placeholder for a future screening interface
+└── requirements.txt
+```
 
-## 2. Quickstart & Step-by-Step Execution
+## Installation
 
-### Step 1. Clone & Install Dependencies
-
-Create a virtual environment and install the required scientific Python stack (NumPy, Pandas, SciPy, scikit-learn, scikit-image, OpenCV, Matplotlib, and Joblib).
-
-```powershell
+```bash
 git clone https://github.com/ariadnaguzman-commits/bimodal-screening-prototype.git
 cd bimodal-screening-prototype
 python -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+source venv/bin/activate          # Windows: .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### Step 2. Prepare Input Data (SIPaKMeD or Custom Cytology Datasets)
+`pyserial` and `ipywidgets` are only needed for the live e-nose notebook.
 
-Precomputed outputs and the trained model are already stored in `results/` and `models/`. To reproduce the pipeline or evaluate new Pap-stained single-cell images, place your class folders inside `data/raw/sipakmed/` following this directory convention:
+---
+
+## Module A: Electronic nose
+
+### Hardware
+
+<p align="center">
+  <img src="docs/hardware/enose_prototype_schematic.png" width="62%" alt="E-nose prototype schematic">
+  <img src="docs/hardware/enose_circuit.png" width="36%" alt="E-nose circuit">
+</p>
+
+- The **ESP32** sits on the lid of a sealed 1 L glass jar. Inside are the **MQ-137** (ammonia), the **MQ-135** (air quality / NH3) and a **BME280** (temperature, relative humidity and pressure).
+- The MQ sensors run at 5 V. Their analog outputs go through 10 kΩ / 10 kΩ dividers into the 12-bit ADC (GPIO34 and GPIO35). The BME280 is on I²C (GPIO21/22).
+- The inlet has an air pump and a check valve, the outlet a needle valve, and the sample is injected through a rubber septum.
+- **Exposure:** valve closed, pump off. **Purge:** valve open, pump on.
+
+### Measurement cycle
+
+| Baseline | Injection | Exposure | Purge | Rest |
+|---|---|---|---|---|
+| ≥ 5 min, until the signal is flat (< 5 counts/min) | through the septum, marked in the notebook | 7 min, valve closed | 5–10 min, pump on | 5 min, valve closed |
+
+Each sample takes about 25–30 min.
+
+### Phantoms
+
+We used 1:10 serial dilutions of 28 % NH4OH (F1 = 1.48 M, F2 = 0.148 M, F3 = 0.0148 M) and injected the headspace air above each solution, not the liquid. The nominal concentrations are worked out in appendices C–E of the presentation. They assume 25 °C, 1 atm and a 1000 mL chamber, so they are only good for ordering the samples, not as certified values. NH4OH stands in for the amines released in BV. We had planned a trimethylamine phantom, but it didn't arrive in time.
+
+### How to run it
+
+1. **Firmware.** Open `firmware/nariz_electronica_v2/nariz_electronica_v2.ino` in the Arduino IDE (needs the Adafruit BME280 library) and upload it to the ESP32. Each MQ reading is the average of 20 ADC samples, and the board sends one CSV row every ~1.2 s at 115200 baud:
+   `tiempo_s, mq137, mq135, temp_C, humedad_pct, presion_hPa, evento`
+2. **Live acquisition.** Close the serial monitor and run `notebooks/enose/adquisicion_en_vivo.ipynb`. Set `PUERTO` in section 1. The panel shows the live plot, tells you when the baseline is flat and saves the injection / `PURGA_ON` / `PURGA_OFF` markers together with the data. There is also a simulation mode (`SIMULAR = True`) if you want to try it without the board.
+3. **Calibration.** `notebooks/enose/calibracion_sensores.ipynb` reads the run files from a `Tanda_1/` folder (relative to where Jupyter is started), computes ΔADC for each injection, fits linear and power models and gets LOD/LOQ from the water blank. The raw CSVs aren't in the repo yet. Keep them in `data/raw/enose_csv/` and point the notebook there.
+4. **Quick check from the terminal.** `src/enose/calibration.py` has the same ΔADC → ppm → LOD/LOQ logic as section 8 of the live notebook:
+
+   ```bash
+   python src/enose/calibration.py data/raw/enose_csv/Tanda_1/tanda1_5_F2_5mL_r1.csv
+   ```
+
+### Results (run 1)
+
+<p align="center">
+  <img src="results/enose/run1_raw_signals.png" width="80%" alt="Run 1 raw signals">
+</p>
+
+We recorded 170 min continuously with seven injections. Both sensors go up right after every NH4OH injection and come back down during the purge. The response grows with concentration and injected volume, and the air and water blanks barely move the signal.
+
+ΔADC = plateau − baseline, taken before `PURGA_ON` ([`results/enose/enose_delta_adc.csv`](results/enose/enose_delta_adc.csv)):
+
+| Sample | ΔADC MQ-137 | ΔADC MQ-135 |
+|---|---:|---:|
+| Air (1 mL) | −12.7 | −15.3 |
+| Water (1 mL) | −1.5 | −2.3 |
+| F3 (5 mL) | 7.4 | 18.8 |
+| F2 (2 mL) | 4.9 | 23.8 |
+| F2 (5 mL) | 49.4 | 93.1 |
+| F1 (1 mL) | 69.9 | 125.9 |
+| F1 (2 mL) | **117.6** | **206.8** |
+
+<p align="center">
+  <img src="results/enose/calibration_mq137.png" width="45%" alt="MQ-137 calibration">
+  <img src="results/enose/calibration_mq135.png" width="45%" alt="MQ-135 calibration">
+</p>
+
+| Sensor | Selected model | Equation (ΔADC vs ppm) | Inverse | σ blank (ADC) | LOD (ADC) | LOQ (ADC) |
+|---|---|---|---|---:|---:|---:|
+| MQ-137 | Linear, R² = 0.958 | Δ = 1.29394·ppm + 3.90 | ppm = (Δ − 3.90) / 1.29394 | 3.61 | 11.90 | 36.05 |
+| MQ-135 | Power, R² = 0.974 | Δ = 8.2641·ppm^0.7034 | ppm = (Δ / 8.2641)^(1/0.7034) | 1.95 | 6.45 | 19.54 |
+
+LOD = 3.3σ and LOQ = 10σ, with σ taken from the water blank. With these limits the MQ-135 picks up every NH4OH sample (F3 5 mL is *detected*, the rest are *quantifiable*), while the MQ-137 only quantifies F2 5 mL and above.
+
+These curves come from **a single run with no replicates**, so take them as a first approximation. We still need more concentrations and repetitions before calling the sensors calibrated.
+
+---
+
+## Module B: Quantitative cytology
+
+### Pipeline
+
+```
+Denoising (median, CIELAB) → Cell mask (saliency + Otsu) → Nucleus mask (optical density + local Otsu)
+                           → 34 features → Top-22 MI → classifier + Youden threshold
+```
+
+1. **CIELAB transform.** Separates lightness (L\*) from stain color (a\*, b\*).
+2. **Whole-cell mask.** Color saliency map, global Otsu threshold scaled to 0.80·T_Otsu, closing and hole filling.
+3. **Nucleus mask.** Optical density (255 − L\*) combined with a local Otsu and a P82 threshold (objects ≥ 60 px).
+4. **Features (34).**
+   - Morphometry (15): areas, perimeters, circularity, eccentricity, solidity, aspect ratio, N/C ratio, nuclear area fraction.
+   - CIELAB color (13): mean and SD of L\*, a\*, b\* in nucleus and cytoplasm, plus hyperchromasia contrast ΔL\* = L\*cyto − L\*nuc.
+   - GLCM chromatin texture (6): contrast, dissimilarity, homogeneity, energy, ASM and correlation (d = 1, 32 levels, mean of 0°, 45°, 90° and 135°).
+5. **Validation without leakage.** `StratifiedGroupKFold` (k = 5) grouped by source slide: 3,239 training cells (773 slides) and 810 test cells (193 slides).
+
+### Data
+
+[SIPaKMeD](https://www.cs.uoi.gr/~marina/sipakmed.html): 4,049 isolated cells from 966 Pap smear images, 5 classes. The dataset is not included. Download it and place it like this:
 
 ```text
 data/raw/sipakmed/
 └── im_<ClassName>/
     └── CROPPED/
-        ├── 001_01.bmp          # Required: isolated single-cell image (brightfield Pap stain)
-        ├── 001_01_nuc.dat      # Optional: comma-separated (x, y) nuclear boundary coordinates
-        └── 001_01_cyt.dat      # Optional: comma-separated (x, y) cytoplasmic boundary coordinates
+        ├── 001_01.bmp          # single-cell crop
+        ├── 001_01_nuc.dat      # optional, nucleus contour (only for Dice/IoU)
+        └── 001_01_cyt.dat      # optional, cytoplasm contour
 ```
 
-**Ground-truth polygons (`.dat`):** Only required if running `segmentation.py` to benchmark Dice and IoU against manual annotations.
+### How to run it
 
-**Custom image batches:** `features.py` and inference with `models/cytology_classifier.joblib` work directly on standalone `.bmp` single-cell crops without `.dat` files, inferring the class label from the parent `im_<ClassName>` folder name.
+The trained model and all outputs are already in `models/` and `results/cytology/`, so you only need this if you want to reproduce them.
 
-### Step 3. Execute the Cytology Pipeline
-
-Run the three modules sequentially from the repository root.
-
-**Unsupervised Cell & Nucleus Segmentation**
-
-```powershell
-python src/cytology/segmentation.py
+```bash
+python src/cytology/segmentation.py   # masks + Dice/IoU against the .dat contours
+python src/cytology/features.py       # 34 descriptors → results/cytology/cytology_features.csv
+python src/cytology/train_models.py   # benchmark, Youden thresholds, models/cytology_classifier.joblib
 ```
 
-**Process:** Converts BGR images to CIELAB, isolates whole-cell and nuclear masks via scaled and local Otsu thresholding, and compares predicted masks against expert `.dat` contours.
-
-**Outputs:**
-- `results/segmentation_metrics.csv`
-- `results/segmentation_summary.csv`
-- `results/segmentation_examples.png`
-
-**Biophysical Feature Extraction**
-
-```powershell
-python src/cytology/features.py
-```
-
-**Process:** Computes 34 morphometric, CIELAB colorimetric, and GLCM chromatin texture features per segmented cell.
-
-**Outputs:**
-- `results/cytology_features.csv`
-- `results/feature_distributions.png`
-
-**Leak-Free Training & Youden Threshold Calibration**
-
-```powershell
-python src/cytology/train_models.py
-```
-
-**Process:** Splits cells by source slide using `StratifiedGroupKFold` ($k = 5$), selects Top-22 features via Mutual Information, benchmarks four classifiers, and calibrates binary screening thresholds using Youden's $J$.
-
-**Outputs:**
-- `models/cytology_classifier.joblib`
-- `results/cytology_feature_selection.csv`
-- `results/cytology_model_comparison.csv`
-- `results/cytology_confusion_matrix.png`
-- `results/cytology_roc_pr_youden.png`
-
-### Step 4. Single-Image Inference with the Trained Model
-
-To classify a new cropped single-cell image directly using the serialized artifact:
+To classify a single cell you can use `notebooks/cytology/prueba_modelo.ipynb`, or directly:
 
 ```python
-import cv2
-import joblib
+import cv2, joblib, pandas as pd
 from src.cytology.features import extract_cell_features
-import pandas as pd
 
 artifact = joblib.load("models/cytology_classifier.joblib")
-img_bgr = cv2.imread("path/to/cell_crop.bmp")
-feats = extract_cell_features(img_bgr)
-
-X_new = pd.DataFrame([feats])[artifact["feature_names"]]
-pred_idx = artifact["pipeline"].predict(X_new)[0]
-pred_class = artifact["class_names"][pred_idx]
-print(f"Predicted cellular category: {pred_class}")
+feats = extract_cell_features(cv2.imread("path/to/cell.bmp"))
+X = pd.DataFrame([feats])[artifact["feature_names"]]
+print(artifact["class_names"][artifact["pipeline"].predict(X)[0]])
 ```
 
-## 3. Cytology Methodology & Benchmark Results
+### Results
 
-### 3.1. Biophysical Descriptors (34 Features)
+**Segmentation** (N = 4,049, against the expert contours):
 
-| Feature group | Count | Extracted variables |
-|---|---:|---|
-| Morphometry | 15 | Nuclear and whole-cell area, perimeter, circularity, eccentricity, solidity, aspect ratio, cytoplasmic area, $N/C$ ratio, and nuclear area fraction |
-| CIELAB Colorimetry | 13 | Mean and standard deviation of L*, a*, b* in the nucleus and cytoplasm, plus hyperchromasia contrast ΔL* = mean cytoplasmic L* - mean nuclear L* |
-| Chromatin Texture (GLCM) | 6 | Contrast, dissimilarity, homogeneity, energy, ASM, and correlation on 32-level quantized nuclear $L^*$, averaged across four orientations ($0^\circ, 45^\circ, 90^\circ, 135^\circ$) |
-
-### 3.2. Unsupervised Segmentation Validation ($N = 4,049$)
-
-| Class | Cells (N) | Nucleus Dice ($\mu \pm \sigma$) | Nucleus IoU ($\mu \pm \sigma$) | Cell Dice ($\mu \pm \sigma$) | Cell IoU ($\mu \pm \sigma$) |
-|---|---:|---:|---:|---:|---:|
-| Dyskeratotic | 813 | $0.8239 \pm 0.1495$ | $0.7222 \pm 0.1748$ | $0.7559 \pm 0.0994$ | $0.6179 \pm 0.1305$ |
-| Koilocytotic | 825 | $0.7321 \pm 0.2307$ | $0.6194 \pm 0.2355$ | $0.7482 \pm 0.1315$ | $0.6137 \pm 0.1550$ |
-| Metaplastic | 793 | $0.7110 \pm 0.2324$ | $0.5944 \pm 0.2427$ | $0.8307 \pm 0.0931$ | $0.7206 \pm 0.1292$ |
-| Parabasal | 787 | $0.6939 \pm 0.2241$ | $0.5729 \pm 0.2467$ | $0.6632 \pm 0.1440$ | $0.5122 \pm 0.1512$ |
-| Superficial-Intermediate | 831 | $0.6517 \pm 0.3373$ | $0.5669 \pm 0.3379$ | $0.7694 \pm 0.2324$ | $0.6698 \pm 0.2403$ |
-| **Global** | **4,049** | **$0.7225 \pm 0.2495$** | **$0.6153 \pm 0.2596$** | **$0.7537 \pm 0.1584$** | **$0.6273 \pm 0.1804$** |
-
-### 3.3. Leak-Free Classification Performance
-
-Cells are grouped by source slide ID (001 to 966) before splitting into 3,239 training cells (773 source images) and 810 test cells (193 source images).
-
-Each pipeline applies median imputation (`SimpleImputer`), feature scaling (`StandardScaler` for SVM and Logistic Regression), and Top-22 Mutual Information selection (`SelectKBest`).
-
-| Classifier (Top 22 MI) | Grouped CV F1-Macro ($\mu \pm \sigma$) | Test Accuracy | Test F1-Macro | Test ROC-AUC (OvR) |
+| Class | N | Nucleus DSC | Cell DSC | Cell IoU |
 |---|---:|---:|---:|---:|
-| Gradient Boosting | $0.9142 \pm 0.0151$ | 0.9173 | 0.9184 | 0.9895 |
-| SVM (RBF) | $0.9104 \pm 0.0154$ | 0.9173 | 0.9176 | 0.9826 |
-| Random Forest | $0.9113 \pm 0.0155$ | 0.9136 | 0.9146 | 0.9900 |
-| Logistic Regression | $0.8609 \pm 0.0306$ | 0.8457 | 0.8457 | 0.9750 |
+| Dyskeratotic | 813 | 0.824 ± 0.150 | 0.756 ± 0.099 | 0.618 |
+| Koilocytotic | 825 | 0.732 ± 0.231 | 0.748 ± 0.132 | 0.614 |
+| Metaplastic | 793 | 0.711 ± 0.232 | 0.831 ± 0.093 | 0.721 |
+| Parabasal | 787 | 0.694 ± 0.224 | 0.663 ± 0.144 | 0.512 |
+| Superficial-Intermediate | 831 | 0.652 ± 0.337 | 0.769 ± 0.232 | 0.670 |
+| **Global** | **4,049** | **0.723 ± 0.250** | **0.754 ± 0.158** | **0.627** |
 
-**Binary screening evaluation:** Normal/Benign (Metaplastic, Parabasal, Superficial-Intermediate) vs. Abnormal/Atypical (Koilocytotic, Dyskeratotic), evaluated at Youden's $J$ optimal operating point.
+<p align="center">
+  <img src="results/cytology/segmentation_examples.png" width="45%" alt="Segmentation examples">
+</p>
 
-- **SVM (RBF):** ROC-AUC = 0.9823, PR-AUC = 0.9790, $J = 0.8873$ at threshold 0.3194 (Sensitivity = 93.29%, Specificity = 95.44%).
-- **Random Forest:** ROC-AUC = 0.9857, PR-AUC = 0.9810, $J = 0.8791$ at threshold 0.3309 (Sensitivity = 97.87%, Specificity = 90.04%).
+**5-class classification** (810 test cells from unseen slides, top 22 features by mutual information):
 
-## 4. Future Work
+| Classifier | Grouped CV F1 (μ ± σ) | Accuracy | F1-macro | ROC-AUC (OvR) |
+|---|---:|---:|---:|---:|
+| Gradient Boosting | 0.914 ± 0.015 | **91.73 %** | **0.918** | 0.990 |
+| SVM (RBF) | 0.910 ± 0.015 | 91.73 % | 0.918 | 0.983 |
+| Random Forest | 0.911 ± 0.016 | 91.36 % | 0.915 | 0.990 |
+| Logistic Regression | 0.861 ± 0.031 | 84.57 % | 0.846 | 0.975 |
 
-**Electronic Nose Pipeline (`src/enose/`):** Implement MOX sensor baseline correction, drift compensation, transient and steady-state VOC feature extraction, and supervised classification once gas sensor array measurements are collected.
+<p align="center">
+  <img src="results/cytology/cytology_confusion_matrix.png" width="85%" alt="Gradient Boosting confusion matrix and top features">
+</p>
 
-**Clinical Prototype Interface (`app.py`):** Implement a lightweight web application loading `models/cytology_classifier.joblib` to display cell segmentation overlays, key biophysical biomarkers ($N/C$ ratio, nuclear area, $\Delta L^*$, GLCM contrast), and Youden-calibrated screening alerts alongside VOC results.
+**Binary screening** (Normal/Benign = metaplastic, parabasal, superficial-intermediate vs. Atypical = koilocytotic, dyskeratotic), with the threshold chosen by Youden's J:
+
+| Classifier | Threshold | ROC-AUC | PR-AUC | Sensitivity | Specificity | J |
+|---|---:|---:|---:|---:|---:|---:|
+| SVM (RBF) | 0.319 | 0.982 | 0.979 | 93.29 % | **95.44 %** | **0.887** |
+| Random Forest | 0.331 | **0.986** | **0.981** | **97.87 %** | 90.04 % | 0.879 |
+
+The SVM gives the best balance. The Random Forest misses fewer atypical cells, which matters more for screening.
+
+<p align="center">
+  <img src="results/cytology/cytology_roc_pr_youden.png" width="85%" alt="ROC and PR curves">
+</p>
+
+Extra figures (all confusion matrices, ROC/PR for the four models, biomarker distributions) are in [`results/cytology/`](results/cytology/).
+
+---
+
+## Limitations and next steps
+
+- **No clinical fusion.** Each module was validated on its own. Linking them to a risk score needs paired patient samples and ethics committee approval.
+- **E-nose.** One run without replicates, nominal ppm (Mexico City is at ~783 hPa, so the real values are probably 7–29 % higher), cross-sensitivity to humidity, baseline drift and syringes that are not gas-tight. Next we want to repeat with more concentrations, other compounds (starting with trimethylamine) and different chamber volumes.
+- **Cytology.** Superficial cells with pyknotic nuclei are the hardest to segment (nucleus DSC σ = 0.337). Staining also needs to be standardized before trying local clinical samples.
+- `app.py` is still a placeholder for a future screening interface.
+
+## Team
+
+Universidad Nacional Autónoma de México, Facultad de Ciencias, Licenciatura en Física Biomédica.
+Instrumentación Biomédica, grupo 3020, semester 2027-1.
+
+- Arturo Arroyo
+- Paola Canela
+- Ariadna Paola Guzmán Morales
+
+Instructors: Dr. José Eduardo Chairez Veloz and Dr. Alejandro Villareal López. TA: Misael Saúl Avila López.
+
+## References
+
+The full list is in the presentation. The main ones for the code:
+
+- M. E. Plissiti *et al.*, "SIPaKMeD: A new dataset for feature and image based classification of normal and pathological cervical cells in Pap smear images," *Proc. IEEE ICIP*, 2018, pp. 3144–3148.
+- R. M. Haralick, K. Shanmugam and I. Dinstein, "Textural features for image classification," *IEEE Trans. Syst., Man, Cybern.*, vol. SMC-3, no. 6, pp. 610–621, 1973.
+- R. Amsel *et al.*, "Nonspecific vaginitis: Diagnostic criteria and microbial and epidemiologic associations," *Am. J. Med.*, vol. 74, no. 1, pp. 14–22, 1983.
+- S. Chandiok *et al.*, "Screening for bacterial vaginosis: A novel application of artificial nose technology," *J. Clin. Pathol.*, vol. 50, no. 9, pp. 790–791, 1997.
